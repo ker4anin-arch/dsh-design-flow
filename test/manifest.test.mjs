@@ -1,7 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync, existsSync, statSync } from 'node:fs'
+import { readFileSync, existsSync, statSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
+import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { readSkills } from '../lib/skills.js'
 
@@ -73,4 +74,18 @@ test('client module registers a sidebar entry and a keyed page', () => {
   assert.match(client, /sidebar\.panellist/)
   assert.match(client, /name: 'main', key: ID/)
   assert.doesNotMatch(client, /document\.body\.appendChild/)
+})
+
+test('skills parse with CRLF frontmatter after a Windows checkout', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'design-flow-crlf-'))
+  try {
+    mkdirSync(join(dir, 'sample'))
+    writeFileSync(join(dir, 'sample', 'SKILL.md'), '---\r\nname: sample\r\ndescription: CRLF skill\r\n---\r\nBody\r\n', 'utf8')
+    const skills = readSkills(dir)
+    assert.equal(skills.length, 1)
+    assert.equal(skills[0].name, 'sample')
+    assert.equal(skills[0].description, 'CRLF skill')
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })
