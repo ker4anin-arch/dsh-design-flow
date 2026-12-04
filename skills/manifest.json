@@ -1,0 +1,148 @@
+{
+  "$comment": "Снимок вендорных навыков. Источник: github.com/owl-listener/designer-skills (MIT). Не редактировать вручную: обновление — новым снимком с атрибуцией.",
+  "source": "https://github.com/owl-listener/designer-skills",
+  "license": "MIT",
+  "snapshot": "2026-12-04",
+  "skills": [
+    {
+      "name": "design-qa-checklist",
+      "dir": "design-qa-checklist-design-ops",
+      "plugin": "design-ops",
+      "file": "design-ops/skills/design-qa-checklist/SKILL.md",
+      "upstream": "https://github.com/owl-listener/designer-skills/tree/main/design-ops/skills/design-qa-checklist"
+    },
+    {
+      "name": "handoff-spec",
+      "dir": "handoff-spec-design-ops",
+      "plugin": "design-ops",
+      "file": "design-ops/skills/handoff-spec/SKILL.md",
+      "upstream": "https://github.com/owl-listener/designer-skills/tree/main/design-ops/skills/handoff-spec"
+    },
+    {
+      "name": "jobs-to-be-done",
+      "dir": "jobs-to-be-done-design-research",
+      "plugin": "design-research",
+      "file": "design-research/skills/jobs-to-be-done/SKILL.md",
+      "upstream": "https://github.com/owl-listener/designer-skills/tree/main/design-research/skills/jobs-to-be-done"
+    },
+    {
+      "name": "user-persona",
+      "dir": "user-persona-design-research",
+      "plugin": "design-research",
+      "file": "design-research/skills/user-persona/SKILL.md",
+      "upstream": "https://github.com/owl-listener/designer-skills/tree/main/design-research/skills/user-persona"
+    },
+    {
+      "name": "accessibility-audit",
+      "dir": "accessibility-audit-design-systems",
+      "plugin": "design-systems",
+      "file": "design-systems/skills/accessibility-audit/SKILL.md",
+      "upstream": "https://github.com/owl-listener/designer-skills/tree/main/design-systems/skills/accessibility-audit"
+    },
+    {
+      "name": "design-token",
+      "dir": "design-token-design-systems",
+      "plugin": "design-systems",
+      "file": "design-systems/skills/design-token/SKILL.md",
+      "upstream": "https://github.com/owl-listener/designer-skills/tree/main/design-systems/skills/design-token"
+    },
+    {
+      "name": "motion-system",
+      "dir": "motion-system-design-systems",
+      "plugin": "design-systems",
+      "file": "design-systems/skills/motion-system/SKILL.md",
+      "upstream": "https://github.com/owl-listener/designer-skills/tree/main/design-systems/skills/motion-system"
+    },
+    {
+      "name": "animation-principles",
+      "dir": "animation-principles-interaction-design",
+      "plugin": "interaction-design",
+      "file": "interaction-design/skills/animation-principles/SKILL.md",
+      "upstream": "https://github.com/owl-listener/designer-skills/tree/main/interaction-design/skills/animation-principles"
+    },
+    {
+      "name": "prototype-strategy",
+      "dir": "prototype-strategy-prototyping-testing",
+      "plugin": "prototyping-testing",
+      "file": "prototyping-testing/skills/prototype-strategy/SKILL.md",
+      "upstream": "https://github.com/owl-listener/designer-skills/tree/main/prototyping-testing/skills/prototype-strategy"
+    },
+    {
+      "name": "user-flow-diagram",
+      "dir": "user-flow-diagram-prototyping-testing",
+      "plugin": "prototyping-testing",
+      "file": "prototyping-testing/skills/user-flow-diagram/SKILL.md",
+      "upstream": "https://github.com/owl-listener/designer-skills/tree/main/prototyping-testing/skills/user-flow-diagram"
+    },
+    {
+      "name": "wireframe-spec",
+      "dir": "wireframe-spec-prototyping-testing",
+      "plugin": "prototyping-testing",
+      "file": "prototyping-testing/skills/wireframe-spec/SKILL.md",
+      "upstream": "https://github.com/owl-listener/designer-skills/tree/main/prototyping-testing/skills/wireframe-spec"
+    },
+    {
+      "name": "color-system",
+      "dir": "color-system-ui-design",
+      "plugin": "ui-design",
+      "file": "ui-design/skills/color-system/SKILL.md",
+      "upstream": "https://github.com/owl-listener/designer-skills/tree/main/ui-design/skills/color-system"
+    },
+    {
+      "name": "layout-grid",
+      "dir": "layout-grid-ui-design",
+      "plugin": "ui-design",
+      "file": "ui-design/skills/layout-grid/SKILL.md",
+      "upstream": "https://github.com/owl-listener/designer-skills/tree/main/ui-design/skills/layout-grid"
+    },
+    {
+      "name": "spacing-system",
+      "dir": "spacing-system-ui-design",
+      "plugin": "ui-design",
+      "file": "ui-design/skills/spacing-system/SKILL.md",
+      "upstream": "https://github.com/owl-listener/designer-skills/tree/main/ui-design/skills/spacing-system"
+    },
+    {
+      "name": "typography-scale",
+      "dir": "typography-scale-ui-design",
+      "plugin": "ui-design",
+      "file": "ui-design/skills/typography-scale/SKILL.md",
+      "upstream": "https://github.com/owl-listener/designer-skills/tree/main/ui-design/skills/typography-scale"
+    },
+    {
+      "name": "visual-hierarchy",
+      "dir": "visual-hierarchy-ui-design",
+      "plugin": "ui-design",
+      "file": "ui-design/skills/visual-hierarchy/SKILL.md",
+      "upstream": "https://github.com/owl-listener/designer-skills/tree/main/ui-design/skills/visual-hierarchy"
+    },
+    {
+      "name": "competitive-analysis",
+      "dir": "competitive-analysis-ux-strategy",
+      "plugin": "ux-strategy",
+      "file": "ux-strategy/skills/competitive-analysis/SKILL.md",
+      "upstream": "https://github.com/owl-listener/designer-skills/tree/main/ux-strategy/skills/competitive-analysis"
+    },
+    {
+      "name": "design-brief",
+      "dir": "design-brief-ux-strategy",
+      "plugin": "ux-strategy",
+      "file": "ux-strategy/skills/design-brief/SKILL.md",
+      "upstream": "https://github.com/owl-listener/designer-skills/tree/main/ux-strategy/skills/design-brief"
+    },
+    {
+      "name": "design-principles",
+      "dir": "design-principles-ux-strategy",
+      "plugin": "ux-strategy",
+      "file": "ux-strategy/skills/design-principles/SKILL.md",
+      "upstream": "https://github.com/owl-listener/designer-skills/tree/main/ux-strategy/skills/design-principles"
+    },
+    {
+      "name": "critique-color",
+      "dir": "critique-color-visual-critique",
+      "plugin": "visual-critique",
+      "file": "visual-critique/skills/critique-color/SKILL.md",
+      "upstream": "https://github.com/owl-listener/designer-skills/tree/main/visual-critique/skills/critique-color"
+    }
+  ]
+}

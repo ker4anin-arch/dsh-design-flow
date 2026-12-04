@@ -1,0 +1,6 @@
+# design-flow: Host-половина. Регистрирует навыки пайплайна, инструменты
+# состояния и /design-flow/api/* для панели. Браузерная половина объявлена
+# в package.json → dsh.client.
+- insert:
+    - id: design-flow
+      name: 'dsh-design-flow'

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Design Flow">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#111827"/>
+  <g stroke="#60A5FA" stroke-width="2" fill="none" stroke-linecap="round">
+    <path d="M18 20h10M36 20h10M18 32h28M18 44h10M36 44h10"/>
+  </g>
+  <g fill="#F9FAFB">
+    <rect x="10" y="16" width="8" height="8" rx="2"/>
+    <rect x="28" y="16" width="8" height="8" rx="2"/>
+    <rect x="46" y="16" width="8" height="8" rx="2"/>
+    <rect x="10" y="28" width="8" height="8" rx="2"/>
+    <rect x="28" y="28" width="8" height="8" rx="2"/>
+    <rect x="46" y="28" width="8" height="8" rx="2"/>
+    <rect x="10" y="40" width="8" height="8" rx="2"/>
+    <rect x="28" y="40" width="8" height="8" rx="2"/>
+    <rect x="46" y="40" width="8" height="8" rx="2"/>
+  </g>
+</svg>

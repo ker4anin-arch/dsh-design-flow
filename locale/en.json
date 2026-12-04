@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Design Flow",
+    "description": "Runs one design project through nine stages with six client gates: brief, audience, JTBD, references, skeleton, prototype, visual, WCAG AA, and handoff. Fetches reference sites from the internet and caches them; builds light and dark palettes from any brand colour. Project state and artifacts live in the workspace; the panel shows the current stage and next action. Produces DTCG tokens, CSS variables, and a Vuetify 3 theme map.",
+    "detail": "docs/DETAIL.md"
+  }
+}
