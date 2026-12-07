@@ -11,12 +11,32 @@ export const picker = (label) => ({
   } : null,
 })
 
+function pngHeader(width = 800, height = 600) {
+  const png = Buffer.alloc(33)
+  Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex').copy(png)
+  png.writeUInt32BE(width, 16)
+  png.writeUInt32BE(height, 20)
+  return png
+}
+
+export function references(dir, urls = ['https://examples.test/a', 'https://examples.test/b']) {
+  mkdirSync(join(dir, 'references/evidence'), { recursive: true })
+  const records = urls.map((url, i) => {
+    const id = i ? 'route' : 'agenda'
+    const screenshot = 'references/evidence/' + id + '.png'
+    writeFileSync(join(dir, screenshot), pngHeader())
+    return { id, url, screenshot, screen: 'Screenshot of example ' + id, observed: 'Observed information hierarchy', take: 'Adapt the visible structure', skip: 'Do not reuse the source branding' }
+  })
+  writeFileSync(join(dir, 'references/selection.json'), JSON.stringify(records))
+  return records
+}
+
 export function variants(dir) {
   mkdirSync(join(dir, 'visual'), { recursive: true })
   const common = { productCue: 'Три трека переговоров', typography: 'Шрифт программы форума', assets: 'Оригинальная схема маршрутов', motion: 'Раскрытие выбранного трека', avoid: 'Сетка одинаковых карточек без информационной роли' }
   writeFileSync(join(dir, 'visual/directions.json'), JSON.stringify([
-    { ...common, id: 'A', name: 'Деловая программа', layout: 'Редакционный разворот', hero: 'Интерактивная программа двух дней' },
-    { ...common, id: 'B', name: 'Рабочие маршруты', layout: 'Карта с боковой панелью', hero: 'Три направления переговоров и связанные страны' },
+    { ...common, id: 'A', name: 'Деловая программа', layout: 'Редакционный разворот', hero: 'Интерактивная программа двух дней', uses: [{ ref: 'agenda', apply: 'Две колонки для программы двух дней' }] },
+    { ...common, id: 'B', name: 'Рабочие маршруты', layout: 'Карта с боковой панелью', hero: 'Три направления переговоров и связанные страны', uses: [{ ref: 'route', apply: 'Легенда треков с выбором направления' }] },
   ]))
   writeFileSync(join(dir, 'visual/a.html'), '<main><h1>Программа двух дней</h1></main>')
   writeFileSync(join(dir, 'visual/b.html'), '<main><h1>Маршруты переговоров</h1></main>')
@@ -41,7 +61,7 @@ export async function prepareVisual(run, root, slug, screen = 'home') {
     writeFileSync(join(dir, path), '# Stage output')
     await run('design_advance', { slug, root })
   }
-  for (const name of ['a', 'b']) writeFileSync(join(dir, 'references', name + '.md'), '# Reference ' + name)
+  references(dir)
   await run('design_gate', { slug, root, gate: 'g0-direction' })
   await run('design_advance', { slug, root })
   await run('design_scaffold', { slug, root, screen, kind: 'skeleton' })

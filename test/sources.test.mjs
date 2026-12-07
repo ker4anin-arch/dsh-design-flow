@@ -51,7 +51,7 @@ test('design_sources fetches the six sources by default and caches them', async 
     assert.ok(existsSync(join(dir, 'superdesign.json')))
     assert.ok(existsSync(join(dir, 'superdesign.html')))
     const gate = gateRequirements(join(root, 'design-flow', slug), 'g0-direction')
-    assert.equal(gate.ok, true, 'live cache must satisfy the references gate')
+    assert.equal(gate.ok, false, 'raw downloads are not visual evidence')
   } finally {
     globalThis.fetch = original
     rmSync(root, { recursive: true, force: true })

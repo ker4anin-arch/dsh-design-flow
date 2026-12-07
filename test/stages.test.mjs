@@ -7,7 +7,7 @@ import { makeTools } from '../lib/tools.js'
 import { GATES, STAGES } from '../lib/stages.js'
 import { readProject, slugify } from '../lib/state.js'
 
-import { picker, exec, variants, visualEvidence } from '../support/fixtures.mjs'
+import { picker, exec, references, variants, visualEvidence } from '../support/fixtures.mjs'
 
 const ctx = picker()
 const tools = Object.fromEntries(makeTools(ctx).map((t) => [t.name, t]))
@@ -43,7 +43,7 @@ test('advance is blocked until the gate is approved and artifacts exist', async 
     const blocked = await run('design_advance', { slug, root })
     assert.equal(blocked.ok, false)
     assert.equal(blocked.blocked, 'artifacts', 'references must exist before the gate')
-    assert.deepEqual(blocked.missing, ['references/**'])
+    assert.deepEqual(blocked.missing, ['references/selection.json'])
 
     const early = await run('design_gate', { slug, gate: 'g0-direction', root })
     assert.equal(early.ok, false, 'gate must refuse without artifacts')
@@ -51,6 +51,7 @@ test('advance is blocked until the gate is approved and artifacts exist', async 
     const refs = join(root, 'design-flow', slug, 'references')
     writeFileSync(join(refs, 'a.md'), '# ref a\n')
     writeFileSync(join(refs, 'b.md'), '# ref b\n')
+    references(join(root, 'design-flow', slug))
 
     const gateBlocked = await run('design_advance', { slug, root })
     assert.equal(gateBlocked.ok, false)
@@ -78,6 +79,7 @@ test('human requests changes and the project stays at the stage', async () => {
     const dir = join(root, 'design-flow', slug, 'references')
     writeFileSync(join(dir, 'a.md'), 'a')
     writeFileSync(join(dir, 'b.md'), 'b')
+    references(join(root, "design-flow", slug))
     const changes = makeTools(picker('Вернуть на правки')).find((t) => t.name === 'design_gate')
     const r = await changes.execute({ slug, gate: 'g0-direction', root }, exec)
     assert.equal(r.ok, true)
@@ -100,6 +102,7 @@ test('full pipeline reaches a complete handoff', async () => {
     const refs = join(root, 'design-flow', slug, 'references')
     writeFileSync(join(refs, 'a.md'), 'a')
     writeFileSync(join(refs, 'b.md'), 'b')
+    references(join(root, 'design-flow', slug))
     assert.equal((await run('design_gate', { slug, gate: 'g0-direction', root })).ok, true)
     await run('design_advance', { slug, root })
 

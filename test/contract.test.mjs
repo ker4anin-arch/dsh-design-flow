@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os'
 import { makeTools } from '../lib/tools.js'
 import { slugify } from '../lib/state.js'
 
-import { picker, exec, variants, visualEvidence } from '../support/fixtures.mjs'
+import { picker, exec, references, variants, visualEvidence } from '../support/fixtures.mjs'
 
 const ctx = picker()
 const tools = Object.fromEntries(makeTools(ctx).map((t) => [t.name, t]))
@@ -99,6 +99,7 @@ test('каждый инструмент возвращает только объ
     mkdirSync(join(dir, 'references'), { recursive: true })
     writeFileSync(join(dir, 'references', 'ref-1.md'), '# реф 1\n')
     writeFileSync(join(dir, 'references', 'ref-2.md'), '# реф 2\n')
+    references(dir)
     await call('design_gate', { slug, gate: 'g0-direction', root })
     await call('design_advance', { slug, root })
 

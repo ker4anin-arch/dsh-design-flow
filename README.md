@@ -16,7 +16,7 @@
 В чате:
 
 ```
-design_start title="Оформление заказа в маркетплейсе" screens="checkout, cart, success"
+design_start title="Оформление заказа в маркетплейсе" screens="checkout, cart, success" referenceUrls="https://superdesign.dev/design-systems"
 design_resolve query="маркетплейс доставки" slug="oformlenie-zakaza-v-marketpleyse" brand="#16A34A"
 design_status slug="oformlenie-zakaza-v-marketpleyse"
 ```
@@ -54,6 +54,8 @@ design_status slug="oformlenie-zakaza-v-marketpleyse"
 
 ## Референсы
 
+`referenceUrls` хранит указанные заказчиком сервисы и примеры. Для ГЕЙТ-0 нужны **конкретный URL, экран, PNG и разбор** минимум двух примеров в `references/selection.json`. Кэш из `design_sources` не считается разбором. Оба визуальных варианта указывают, какой приём используют из согласованных примеров. [Форматы и сценарий](docs/VISUAL.md#сначала-референсы).
+
 `design_sources` по умолчанию скачивает шесть источников (Superdesign, Magic UI, Hero Prompts, Website Prompts, Design.dev), разбирает заголовок/описание/заголовки/ссылки и кладёт снимки в `<project>/references/live/`. Если сети нет или нужен детерминированный прогон — `live=no`; тогда остаются локальные выгрузки `ref-inspect/` и `web_fetch` модели.
 
 ## Ограничения
@@ -74,7 +76,7 @@ design_status slug="oformlenie-zakaza-v-marketpleyse"
 npm pack
 ```
 
-Получится `dsh-design-flow-0.2.0.tgz`. Передайте его (или саму папку) коллеге. У него:
+Получится `dsh-design-flow-0.2.1.tgz`. Передайте его (или саму папку) коллеге. У него:
 
 ```
 plugin_manager install_bundle target="<путь к tgz или папке>" enabled=true

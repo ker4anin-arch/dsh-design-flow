@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { makeTools } from '../lib/tools.js'
 import { readProject } from '../lib/state.js'
-import { exec, picker, prepareVisual, variants, visualEvidence } from '../support/fixtures.mjs'
+import { exec, picker, prepareVisual, references, variants, visualEvidence } from '../support/fixtures.mjs'
 
 const runAs = (ctx, execution = exec) => (name, args) => makeTools(ctx).find(t => t.name === name).execute(args, execution)
 const run = runAs(picker())
@@ -23,7 +23,7 @@ test('the model cannot self-approve; no live user, skipped question, or provider
     writeFileSync(join(dir, path), 'ready')
     await run('design_advance', args)
   }
-  for (const n of ['a', 'b']) writeFileSync(join(dir, 'references', n + '.md'), '# Ref')
+  references(dir)
   const gate = { ...args, gate: 'g0-direction' }
   let asked = false
   const provider = { get: () => ({ ask: () => { asked = true } }) }
@@ -37,7 +37,7 @@ test('the model cannot self-approve; no live user, skipped question, or provider
   assert.equal(readProject(args.root, args.slug).gates[gate.gate].status, 'pending')
   assert.equal((await run('design_scaffold', { ...args, screen: 'home', kind: 'prototype' })).ok, false)
   assert.equal((await run('design_gate', gate)).status, 'approved')
-  appendFileSync(join(dir, 'references/a.md'), '\nChanged after approval.')
+  appendFileSync(join(dir, 'references/selection.json'), '\n ')
   assert.equal((await run('design_status', args)).gates[gate.gate], 'pending')
   assert.equal((await run('design_advance', args)).blocked, 'gate')
 })
@@ -89,4 +89,40 @@ test('visual variants cannot be identical or reuse the same layout in the review
   assert.equal(blocked.ok, false)
   assert.match(blocked.next, /не только по цвету/)
   assert.equal(asked, false)
+})
+
+test('explicit sources cannot be replaced by catalog sources and changed evidence reopens the gate', async t => {
+  const root = mkdtempSync(join(tmpdir(), 'design-sources-review-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const { slug, path: dir } = await run('design_start', {
+    title: 'Предоставленные ссылки', root,
+    referenceUrls: 'https://superdesign.dev/design-systems\nhttps://magicui.design/docs/components/magic-card',
+  })
+  const args = { slug, root }
+  for (const path of ['00-brief.md', '01-audience.md', '02-flows.md']) {
+    writeFileSync(join(dir, path), 'ready')
+    await run('design_advance', args)
+  }
+  const listed = await run('design_sources', { ...args, live: 'no' })
+  assert.deepEqual(listed.preferred, ['https://superdesign.dev/design-systems', 'https://magicui.design/docs/components/magic-card'])
+  references(dir)
+  const gate = { ...args, gate: 'g0-direction' }
+  assert.match((await run('design_gate', gate)).next, /нет разобранного примера/)
+  const refs = references(dir, ['https://superdesign.dev/design-systems/editorial', 'https://magicui.design/docs/components/magic-card'])
+  assert.equal((await run('design_gate', gate)).status, 'approved')
+  appendFileSync(join(dir, refs[1].screenshot), Buffer.from([1]))
+  assert.equal((await run('design_advance', args)).blocked, 'gate')
+})
+
+test('visual directions must link to reviewed examples, not an invented source id', async t => {
+  const { args, dir } = await fixture(t)
+  await prepareVisual(run, args.root, args.slug)
+  variants(dir)
+  const file = join(dir, 'visual/directions.json')
+  const choices = JSON.parse(readFileSync(file, 'utf8'))
+  choices[0].uses[0].ref = 'unreviewed'
+  writeFileSync(file, JSON.stringify(choices))
+  const result = await run('design_direction', args)
+  assert.equal(result.ok, false)
+  assert.match(result.next, /A\.uses/)
 })
