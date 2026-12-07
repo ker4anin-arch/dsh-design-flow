@@ -9,9 +9,11 @@ import { tmpdir } from 'node:os'
 import { makeTools } from '../lib/tools.js'
 import { slugify } from '../lib/state.js'
 
-const ctx = { get: () => null }
+import { picker, exec, variants, visualEvidence } from '../support/fixtures.mjs'
+
+const ctx = picker()
 const tools = Object.fromEntries(makeTools(ctx).map((t) => [t.name, t]))
-const run = (name, args) => tools[name].execute(args, { agent: null, signal: null })
+const run = (name, args) => tools[name].execute(args, exec)
 
 function typeError(value, type, nullable = false) {
   // null допустим только для необязательных полей (live, cached, darkPalette).
@@ -97,29 +99,33 @@ test('каждый инструмент возвращает только объ
     mkdirSync(join(dir, 'references'), { recursive: true })
     writeFileSync(join(dir, 'references', 'ref-1.md'), '# реф 1\n')
     writeFileSync(join(dir, 'references', 'ref-2.md'), '# реф 2\n')
-    await call('design_gate', { slug, gate: 'g0-direction', decision: 'approved', root })
+    await call('design_gate', { slug, gate: 'g0-direction', root })
     await call('design_advance', { slug, root })
 
     await call('design_scaffold', { slug, screen: 'home', kind: 'skeleton', root })
-    await call('design_gate', { slug, gate: 'g1-skeleton', decision: 'approved', root })
+    await call('design_gate', { slug, gate: 'g1-skeleton', root })
     await call('design_advance', { slug, root })
 
     await call('design_scaffold', { slug, screen: 'home', kind: 'prototype', root })
-    await call('design_gate', { slug, gate: 'g2-prototype', decision: 'approved', root })
+    await call('design_gate', { slug, gate: 'g2-prototype', root })
     await call('design_advance', { slug, root })
 
     await call('design_resolve', { query: 'лендинг мероприятия', brand: '#21A038', slug, root })
+    const projectDir = join(root, 'design-flow', slug)
+    variants(projectDir)
+    await call('design_direction', { slug, root })
     await call('design_scaffold', { slug, screen: 'home', kind: 'visual', root })
-    await call('design_gate', { slug, gate: 'g3-visual', decision: 'approved', root })
+    visualEvidence(projectDir, 'home')
+    await call('design_gate', { slug, gate: 'g3-visual', root })
     await call('design_advance', { slug, root })
 
     mkdirSync(join(dir, 'qc'), { recursive: true })
     writeFileSync(join(dir, 'qc', 'report.md'), '# отчёт\n')
-    await call('design_gate', { slug, gate: 'g4-wcag', decision: 'approved', root })
+    await call('design_gate', { slug, gate: 'g4-wcag', root })
     await call('design_advance', { slug, root })
 
     await call('design_handoff', { slug, root })
-    await call('design_gate', { slug, gate: 'g5-handoff', decision: 'approved', root })
+    await call('design_gate', { slug, gate: 'g5-handoff', root })
     const done = await call('design_advance', { slug, root })
     assert.equal(done.status, 'complete')
   } finally {

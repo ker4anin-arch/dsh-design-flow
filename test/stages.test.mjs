@@ -7,9 +7,11 @@ import { makeTools } from '../lib/tools.js'
 import { GATES, STAGES } from '../lib/stages.js'
 import { readProject, slugify } from '../lib/state.js'
 
-const ctx = { get: () => null }
+import { picker, exec, variants, visualEvidence } from '../support/fixtures.mjs'
+
+const ctx = picker()
 const tools = Object.fromEntries(makeTools(ctx).map((t) => [t.name, t]))
-const run = (name, args) => tools[name].execute(args, { agent: null, signal: null })
+const run = (name, args) => tools[name].execute(args, exec)
 
 function workspace() {
   return mkdtempSync(join(tmpdir(), 'design-flow-test-'))
@@ -43,7 +45,7 @@ test('advance is blocked until the gate is approved and artifacts exist', async 
     assert.equal(blocked.blocked, 'artifacts', 'references must exist before the gate')
     assert.deepEqual(blocked.missing, ['references/**'])
 
-    const early = await run('design_gate', { slug, gate: 'g0-direction', decision: 'approved', root })
+    const early = await run('design_gate', { slug, gate: 'g0-direction', root })
     assert.equal(early.ok, false, 'gate must refuse without artifacts')
 
     const refs = join(root, 'design-flow', slug, 'references')
@@ -54,7 +56,7 @@ test('advance is blocked until the gate is approved and artifacts exist', async 
     assert.equal(gateBlocked.ok, false)
     assert.equal(gateBlocked.blocked, 'gate')
 
-    const approved = await run('design_gate', { slug, gate: 'g0-direction', decision: 'approved', root })
+    const approved = await run('design_gate', { slug, gate: 'g0-direction', root })
     assert.equal(approved.ok, true)
 
     const moved = await run('design_advance', { slug, root })
@@ -65,7 +67,7 @@ test('advance is blocked until the gate is approved and artifacts exist', async 
   }
 })
 
-test('changes requires a note and keeps the stage', async () => {
+test('human requests changes and the project stays at the stage', async () => {
   const root = workspace()
   const slug = slugify('Правки')
   try {
@@ -76,7 +78,8 @@ test('changes requires a note and keeps the stage', async () => {
     const dir = join(root, 'design-flow', slug, 'references')
     writeFileSync(join(dir, 'a.md'), 'a')
     writeFileSync(join(dir, 'b.md'), 'b')
-    const r = await run('design_gate', { slug, gate: 'g0-direction', decision: 'changes', note: 'другая ниша', root })
+    const changes = makeTools(picker('Вернуть на правки')).find((t) => t.name === 'design_gate')
+    const r = await changes.execute({ slug, gate: 'g0-direction', root }, exec)
     assert.equal(r.ok, true)
     assert.equal(readProject(root, slug).stage, 'references')
     assert.equal(readProject(root, slug).gates['g0-direction'].status, 'changes')
@@ -97,33 +100,37 @@ test('full pipeline reaches a complete handoff', async () => {
     const refs = join(root, 'design-flow', slug, 'references')
     writeFileSync(join(refs, 'a.md'), 'a')
     writeFileSync(join(refs, 'b.md'), 'b')
-    assert.equal((await run('design_gate', { slug, gate: 'g0-direction', decision: 'approved', root })).ok, true)
+    assert.equal((await run('design_gate', { slug, gate: 'g0-direction', root })).ok, true)
     await run('design_advance', { slug, root })
 
     await run('design_scaffold', { slug, screen: 'checkout', kind: 'skeleton', root })
-    assert.equal((await run('design_gate', { slug, gate: 'g1-skeleton', decision: 'approved', root })).ok, true)
+    assert.equal((await run('design_gate', { slug, gate: 'g1-skeleton', root })).ok, true)
     await run('design_advance', { slug, root })
 
     await run('design_scaffold', { slug, screen: 'checkout', kind: 'prototype', root })
-    assert.equal((await run('design_gate', { slug, gate: 'g2-prototype', decision: 'approved', root })).ok, true)
+    assert.equal((await run('design_gate', { slug, gate: 'g2-prototype', root })).ok, true)
     await run('design_advance', { slug, root })
 
     const resolved = await run('design_resolve', { query: 'финтех дашборд', slug, root })
     assert.equal(resolved.ok, true)
     assert.equal(resolved.applied, true)
 
+    const projectDir = join(root, 'design-flow', slug)
+    variants(projectDir)
+    await run('design_direction', { slug, root })
     await run('design_scaffold', { slug, screen: 'checkout', kind: 'visual', root })
-    assert.equal((await run('design_gate', { slug, gate: 'g3-visual', decision: 'approved', root })).ok, true)
+    visualEvidence(projectDir, 'checkout')
+    assert.equal((await run('design_gate', { slug, gate: 'g3-visual', root })).ok, true)
     await run('design_advance', { slug, root })
 
     writeFileSync(join(root, 'design-flow', slug, 'qc', 'report.md'), '# WCAG AA\nКонтраст проверен.\n')
-    assert.equal((await run('design_gate', { slug, gate: 'g4-wcag', decision: 'approved', root })).ok, true)
+    assert.equal((await run('design_gate', { slug, gate: 'g4-wcag', root })).ok, true)
     await run('design_advance', { slug, root })
 
     const handoff = await run('design_handoff', { slug, root })
     assert.equal(handoff.ok, true)
     assert.deepEqual(handoff.files.sort(), ['HANDOFF.md', 'QA-CHECKLIST.md', 'tokens.css', 'tokens.json', 'vuetify-theme.js'])
-    assert.equal((await run('design_gate', { slug, gate: 'g5-handoff', decision: 'approved', root })).ok, true)
+    assert.equal((await run('design_gate', { slug, gate: 'g5-handoff', root })).ok, true)
     const done = await run('design_advance', { slug, root })
     assert.equal(done.ok, true)
     assert.equal(done.status, 'complete')
@@ -138,7 +145,7 @@ test('gate of another stage is rejected', async () => {
   const slug = slugify('Чужой гейт')
   try {
     await run('design_start', { title: 'Чужой гейт', root })
-    await assert.rejects(() => run('design_gate', { slug, gate: 'g1-skeleton', decision: 'approved', root }))
+    await assert.rejects(() => run('design_gate', { slug, gate: 'g1-skeleton', root }))
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

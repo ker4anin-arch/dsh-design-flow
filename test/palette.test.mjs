@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs'
@@ -9,9 +10,11 @@ import { buildTokens, tokensCss, vuetifyTheme } from '../lib/handoff.js'
 import { makeTools } from '../lib/tools.js'
 import { readProject, slugify } from '../lib/state.js'
 
-const ctx = { get: () => null }
+import { picker, exec, variants, prepareVisual } from '../support/fixtures.mjs'
+
+const ctx = picker()
 const tools = Object.fromEntries(makeTools(ctx).map((t) => [t.name, t]))
-const run = (name, args) => tools[name].execute(args, { agent: null, signal: null })
+const run = (name, args) => tools[name].execute(args, exec)
 
 test('any brand yields AA-safe light and dark palettes', () => {
   for (const brand of ['#2563EB', '#FACC15', '#16A34A', '#DB2777', '#111827', '#F97316']) {
@@ -119,14 +122,15 @@ test('visual scaffold writes dark tokens and refreshes them on palette change', 
   try {
     await run('design_start', { title: 'Визуал и темы', screens: 'home', root })
     await run('design_palette', { brand: '#16A34A', slug, root })
-    await run('design_scaffold', { slug, screen: 'home', kind: 'visual', root })
     const dir = join(root, 'design-flow', slug)
+    await prepareVisual(run, root, slug)
+    variants(dir)
+    assert.equal((await run('design_direction', { slug, root })).status, 'approved')
+    assert.equal((await run('design_scaffold', { slug, screen: 'home', kind: 'visual', root })).ok, true)
     const first = readFileSync(join(dir, 'tokens.css'), 'utf8')
     assert.match(first, /\[data-theme="dark"\]/)
     assert.match(first, /--color-on-primary/)
-    const html = readFileSync(join(dir, 'screens', 'home', 'index.html'), 'utf8')
-    assert.match(html, /href="\.\.\/\.\.\/tokens\.css"/)
-    assert.match(html, /id="theme-toggle"/)
+    assert.equal(existsSync(join(dir, 'screens', 'home', 'index.html')), false)
 
     await run('design_palette', { brand: '#DB2777', slug, root })
     const second = readFileSync(join(dir, 'tokens.css'), 'utf8')
