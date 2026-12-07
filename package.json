@@ -1,6 +1,6 @@
 {
   "name": "dsh-design-flow",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "description": "Design Flow for DeepSeek Harness: a 9-step design pipeline with six approval gates, a vendored design-intelligence engine, reference sources, and a handoff package for Vue/Vuetify or React.",
   "type": "module",
