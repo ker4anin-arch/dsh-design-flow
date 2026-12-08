@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { Writable } from 'node:stream'
@@ -46,13 +46,13 @@ function fakeRes() {
   return { res, out, done }
 }
 
-test('apply registers the skill provider, fifteen tools and the web route', async () => {
+test('apply registers the skill provider, sixteen tools and the web route', async () => {
   const { ctx, registered } = fakeCtx()
   apply(ctx)
   assert.equal(registered.providers.length, 1)
-  assert.equal(registered.tools.length, 15)
+  assert.equal(registered.tools.length, 16)
   assert.deepEqual(registered.tools.map((t) => t.name).sort(), [
-    'design_advance', 'design_compare', 'design_direction', 'design_doctor', 'design_elements', 'design_gate', 'design_handoff', 'design_list', 'design_motion', 'design_palette', 'design_resolve', 'design_scaffold', 'design_sources', 'design_start', 'design_status',
+    'design_advance', 'design_brand', 'design_compare', 'design_direction', 'design_doctor', 'design_elements', 'design_gate', 'design_handoff', 'design_list', 'design_motion', 'design_palette', 'design_resolve', 'design_scaffold', 'design_sources', 'design_start', 'design_status',
   ])
   assert.equal(registered.routes.length, 1)
   assert.equal(registered.routes[0].path, '/design-flow')
@@ -116,4 +116,24 @@ test('comparison viewer keeps its screenshots, reference images and section anch
   assert.match(file.out.body, /file=references%2Fevidence%2Fagenda\.png/)
   assert.match(file.out.body, /file=visual%2Fa\.html#agenda/)
   assert.match(file.out.headers['content-security-policy'], /default-src 'none'/)
+})
+
+test('private brand extracts stay out of web artifact files', async t => {
+  const root = mkdtempSync(join(tmpdir(), 'design-flow-brand-route-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const { ctx, registered } = fakeCtx()
+  apply(ctx)
+  const { slug, path } = await registered.tools.find((x) => x.name === 'design_start').execute({ root, title: 'Brand test' }, {})
+  mkdirSync(join(path, 'brand/sources'), { recursive: true })
+  writeFileSync(join(path, 'brand/sources/private.md'), 'Private brand source')
+  const handler = registered.routes[0].handler
+  const files = fakeRes()
+  const ref = new URLSearchParams({ root, slug, file: 'brand/sources/private.md' })
+  await handler({ url: '/design-flow/files?' + ref, method: 'GET' }, files.res)
+  await files.done
+  assert.equal(files.out.status, 403)
+  const project = fakeRes()
+  await handler({ url: '/design-flow/api/project?' + ref, method: 'GET' }, project.res)
+  await project.done
+  assert.ok(!JSON.parse(project.out.body).files.includes('brand/sources/private.md'))
 })
