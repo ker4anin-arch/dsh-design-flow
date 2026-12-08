@@ -7,7 +7,7 @@ import { makeTools } from '../lib/tools.js'
 import { GATES, STAGES } from '../lib/stages.js'
 import { readProject, slugify } from '../lib/state.js'
 
-import { picker, exec, references, variants, visualEvidence, finishStatic } from '../support/fixtures.mjs'
+import { picker, exec, references, variants, visualEvidence, finishStatic, legacyProject } from '../support/fixtures.mjs'
 
 const ctx = picker()
 const tools = Object.fromEntries(makeTools(ctx).map((t) => [t.name, t]))
@@ -119,6 +119,7 @@ test('full pipeline reaches a complete handoff', async () => {
     assert.equal(resolved.applied, true)
 
     const projectDir = join(root, 'design-flow', slug)
+    legacyProject(root, slug)
     variants(projectDir)
     await run('design_direction', { slug, root })
     await run('design_scaffold', { slug, screen: 'checkout', kind: 'visual', root })

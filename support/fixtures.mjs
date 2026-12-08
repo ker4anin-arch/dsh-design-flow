@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { readProject, writeProject } from '../lib/state.js'
 import { approveLabel } from '../lib/review.js'
 
 export const exec = { agent: {}, signal: new AbortController().signal }
@@ -100,7 +101,15 @@ export function visualEvidence(dir, screen) {
   }
 }
 
+// These workflows exercise projects created before browser receipts existed.
+export function legacyProject(root, slug) {
+  const project = readProject(root, slug)
+  delete project.visualAuditVersion
+  writeProject(root, project)
+}
+
 export async function prepareVisual(run, root, slug, screen = 'home') {
+  legacyProject(root, slug)
   const dir = join(root, 'design-flow', slug)
   for (const path of ['00-brief.md', '01-audience.md', '02-flows.md']) {
     writeFileSync(join(dir, path), '# Stage output')
