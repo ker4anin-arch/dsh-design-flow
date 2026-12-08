@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os'
 import { makeTools } from '../lib/tools.js'
 import { slugify } from '../lib/state.js'
 
-import { picker, exec, references, variants, visualEvidence } from '../support/fixtures.mjs'
+import { picker, exec, references, variants, visualEvidence, finishStatic } from '../support/fixtures.mjs'
 
 const ctx = picker()
 const tools = Object.fromEntries(makeTools(ctx).map((t) => [t.name, t]))
@@ -116,6 +116,7 @@ test('каждый инструмент возвращает только объ
     variants(projectDir)
     await call('design_direction', { slug, root })
     await call('design_scaffold', { slug, screen: 'home', kind: 'visual', root })
+    await finishStatic(call, { slug, root }, projectDir, 'home')
     visualEvidence(projectDir, 'home')
     await call('design_gate', { slug, gate: 'g3-visual', root })
     await call('design_advance', { slug, root })

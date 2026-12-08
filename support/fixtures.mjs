@@ -45,8 +45,50 @@ export function variants(dir) {
   }
 }
 
+export function staticEvidence(dir, screen) {
+  mkdirSync(join(dir, 'visual/static'), { recursive: true })
+  writeFileSync(join(dir, 'screens', screen, 'static.html'), '<!doctype html><html><head><title>Статика</title></head><body><main id="agenda"><h1>Итог: программа двух дней</h1></main></body></html>')
+  writeFileSync(join(dir, 'visual/static.json'), JSON.stringify({ screens: [{
+    id: screen, assets: [], focalPoint: 'Два дня программы перед поясняющими блоками',
+    primaryAction: 'Основная кнопка под названием события',
+    templateRisk: 'Карточки могли скрыть время сессий',
+    revision: 'Заменили карточки одной шкалой времени',
+    uses: [{ ref: 'agenda', target: 'agenda', apply: 'Выносим время в левую колонку', skip: 'Не копируем брендинг чужого календаря' }],
+    audit: [{ dimension: 'hierarchy', target: 'agenda', issue: 'Название терялось между карточками', fix: 'Вынесли программу в первый содержательный блок' }],
+  }] }))
+  for (const [size, width] of [['desktop', 1366], ['mobile', 390]]) {
+    writeFileSync(join(dir, 'visual', 'static', `${screen}-${size}.png`), pngHeader(width, 850))
+  }
+}
+
+export function motionEvidence(dir, screen) {
+  mkdirSync(join(dir, 'visual/motion'), { recursive: true })
+  writeFileSync(join(dir, 'visual/motion.json'), JSON.stringify({
+    mode: 'motion', reason: 'Пользователь должен видеть, в каком состоянии раздел после выбора дня.',
+    effects: [{ id: 'agenda-switch', screen, target: 'agenda', trigger: 'click', purpose: 'state', durationMs: 180,
+      before: 'Видна программа первого дня', after: 'Видна программа второго дня',
+      reduced: 'Новый день виден сразу без перемещения', benefit: 'Подтверждает быстрое переключение между днями',
+      keyboard: 'Тот же переход доступен с клавиатуры' }],
+  }))
+  const target = join(dir, 'visual/motion', 'agenda-switch')
+  writeFileSync(target + '-before.png', pngHeader(390, 850))
+  writeFileSync(target + '-after.png', Buffer.concat([pngHeader(390, 850), Buffer.from([1])]))
+  writeFileSync(target + '-reduced.png', pngHeader(390, 850))
+  const video = Buffer.alloc(160); Buffer.from('1a45dfa3', 'hex').copy(video)
+  writeFileSync(target + '.webm', video)
+  writeFileSync(join(dir, 'screens', screen, 'motion.css'), '#agenda { transition: opacity .18s ease-out; } @media (prefers-reduced-motion: reduce) { #agenda { transition: none; } }')
+}
+
+export async function finishStatic(run, args, dir, screen) {
+  staticEvidence(dir, screen)
+  const staticGate = await run('design_gate', { ...args, gate: 'g3-static' })
+  if (staticGate.status !== 'approved') throw new Error(staticGate.next)
+  writeFileSync(join(dir, 'visual/motion.json'), JSON.stringify({ mode: 'none', reason: 'Движение не добавляет ценности основному действию.' }))
+  const motion = await run('design_motion', args)
+  if (!motion.ok) throw new Error(motion.next)
+}
+
 export function visualEvidence(dir, screen) {
-  writeFileSync(join(dir, 'screens', screen, 'index.html'), '<main><h1>Итог: программа двух дней</h1></main>')
   writeFileSync(join(dir, 'visual/review.md'), 'Desktop 1366: проверена иерархия и программа. Mobile 390: проверена кнопка сценария и перенос строки. Заменили повторяющиеся карточки программой.')
   // Header-only fixtures exercise the dimension check, not a browser render.
   for (const [size, width] of [['desktop', 1366], ['mobile', 390]]) {

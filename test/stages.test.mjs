@@ -7,7 +7,7 @@ import { makeTools } from '../lib/tools.js'
 import { GATES, STAGES } from '../lib/stages.js'
 import { readProject, slugify } from '../lib/state.js'
 
-import { picker, exec, references, variants, visualEvidence } from '../support/fixtures.mjs'
+import { picker, exec, references, variants, visualEvidence, finishStatic } from '../support/fixtures.mjs'
 
 const ctx = picker()
 const tools = Object.fromEntries(makeTools(ctx).map((t) => [t.name, t]))
@@ -26,7 +26,7 @@ function writeEarlyArtifacts(root, slug) {
 
 test('nine stages and six gates', () => {
   assert.equal(STAGES.length, 9)
-  assert.equal(Object.keys(GATES).length, 6)
+  assert.equal(Object.keys(GATES).length, 7)
   assert.deepEqual(STAGES.map((s) => s.gate), [null, null, null, 'g0-direction', 'g1-skeleton', 'g2-prototype', 'g3-visual', 'g4-wcag', 'g5-handoff'])
 })
 
@@ -122,6 +122,7 @@ test('full pipeline reaches a complete handoff', async () => {
     variants(projectDir)
     await run('design_direction', { slug, root })
     await run('design_scaffold', { slug, screen: 'checkout', kind: 'visual', root })
+    await finishStatic(run, { slug, root }, projectDir, 'checkout')
     visualEvidence(projectDir, 'checkout')
     assert.equal((await run('design_gate', { slug, gate: 'g3-visual', root })).ok, true)
     await run('design_advance', { slug, root })

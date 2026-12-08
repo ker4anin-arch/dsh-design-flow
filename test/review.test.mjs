@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { makeTools } from '../lib/tools.js'
 import { readProject } from '../lib/state.js'
-import { exec, picker, prepareVisual, references, variants, visualEvidence } from '../support/fixtures.mjs'
+import { exec, picker, prepareVisual, references, variants, visualEvidence, finishStatic } from '../support/fixtures.mjs'
 
 const runAs = (ctx, execution = exec) => (name, args) => makeTools(ctx).find(t => t.name === name).execute(args, execution)
 const run = runAs(picker())
@@ -64,6 +64,7 @@ test('approval rejects screen-only shortcuts and files changed while a question 
   assert.equal((await run('design_scaffold', visual)).ok, true)
   assert.equal(existsSync(join(dir, 'screens/home/index.html')), false)
   assert.equal((await run('design_gate', { ...args, gate: 'g3-visual' })).status, 'pending')
+  await finishStatic(run, args, dir, 'home')
   visualEvidence(dir, 'home')
   writeFileSync(join(dir, 'visual/mobile.png'), 'not png')
   assert.equal((await run('design_gate', { ...args, gate: 'g3-visual' })).status, 'pending')

@@ -46,13 +46,13 @@ function fakeRes() {
   return { res, out, done }
 }
 
-test('apply registers the skill provider, fourteen tools and the web route', async () => {
+test('apply registers the skill provider, fifteen tools and the web route', async () => {
   const { ctx, registered } = fakeCtx()
   apply(ctx)
   assert.equal(registered.providers.length, 1)
-  assert.equal(registered.tools.length, 14)
+  assert.equal(registered.tools.length, 15)
   assert.deepEqual(registered.tools.map((t) => t.name).sort(), [
-    'design_advance', 'design_compare', 'design_direction', 'design_doctor', 'design_elements', 'design_gate', 'design_handoff', 'design_list', 'design_palette', 'design_resolve', 'design_scaffold', 'design_sources', 'design_start', 'design_status',
+    'design_advance', 'design_compare', 'design_direction', 'design_doctor', 'design_elements', 'design_gate', 'design_handoff', 'design_list', 'design_motion', 'design_palette', 'design_resolve', 'design_scaffold', 'design_sources', 'design_start', 'design_status',
   ])
   assert.equal(registered.routes.length, 1)
   assert.equal(registered.routes[0].path, '/design-flow')
