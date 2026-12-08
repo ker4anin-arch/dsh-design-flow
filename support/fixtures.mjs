@@ -35,11 +35,14 @@ export function variants(dir) {
   mkdirSync(join(dir, 'visual'), { recursive: true })
   const common = { productCue: 'Три трека переговоров', typography: 'Шрифт программы форума', assets: 'Оригинальная схема маршрутов', motion: 'Раскрытие выбранного трека', avoid: 'Сетка одинаковых карточек без информационной роли' }
   writeFileSync(join(dir, 'visual/directions.json'), JSON.stringify([
-    { ...common, id: 'A', name: 'Деловая программа', layout: 'Редакционный разворот', hero: 'Интерактивная программа двух дней', uses: [{ ref: 'agenda', apply: 'Две колонки для программы двух дней' }] },
-    { ...common, id: 'B', name: 'Рабочие маршруты', layout: 'Карта с боковой панелью', hero: 'Три направления переговоров и связанные страны', uses: [{ ref: 'route', apply: 'Легенда треков с выбором направления' }] },
+    { ...common, id: 'A', name: 'Деловая программа', layout: 'Редакционный разворот', hero: 'Интерактивная программа двух дней', uses: [{ ref: 'agenda', apply: 'Две колонки для программы двух дней', target: 'agenda' }] },
+    { ...common, id: 'B', name: 'Рабочие маршруты', layout: 'Карта с боковой панелью', hero: 'Три направления переговоров и связанные страны', uses: [{ ref: 'route', apply: 'Легенда треков с выбором направления', target: 'route' }] },
   ]))
-  writeFileSync(join(dir, 'visual/a.html'), '<main><h1>Программа двух дней</h1></main>')
-  writeFileSync(join(dir, 'visual/b.html'), '<main><h1>Маршруты переговоров</h1></main>')
+  writeFileSync(join(dir, 'visual/a.html'), '<main id="agenda"><h1>Программа двух дней</h1></main>')
+  writeFileSync(join(dir, 'visual/b.html'), '<main id="route"><h1>Маршруты переговоров</h1></main>')
+  for (const id of ['a','b']) for (const [size, width] of [['desktop', 1366], ['mobile', 390]]) {
+    writeFileSync(join(dir, 'visual', `${id}-${size}.png`), pngHeader(width, 800))
+  }
 }
 
 export function visualEvidence(dir, screen) {

@@ -126,3 +126,57 @@ test('visual directions must link to reviewed examples, not an invented source i
   assert.equal(result.ok, false)
   assert.match(result.next, /A\.uses/)
 })
+
+test('free text in direction stays visible, does not approve and does not erase the notes', async t => {
+  const { args, dir } = await fixture(t)
+  await prepareVisual(run, args.root, args.slug)
+  variants(dir)
+  const custom = 'B, но убери глобус и добавь программу выше'
+  const reply = (custom, selected = []) => ({ userQuestions: { ask: async ({questions: [q]}) => ({
+    answers: [{ id: q.id, selected, custom }],
+  }) } })
+  const compare = await run('design_compare', args)
+  assert.equal(compare.comparison, 'visual/compare.html')
+  assert.match(readFileSync(join(dir, compare.comparison), 'utf8'), /a\.html#agenda/)
+  const textPick = await runAs(reply(custom, ['B']))('design_direction', args)
+  assert.equal(textPick.status, 'changes')
+  assert.equal(textPick.feedback, custom)
+  assert.equal(readProject(args.root, args.slug).visualDirection, null)
+  assert.equal((await run('design_status', args)).next.feedback, custom)
+  assert.equal((await run('design_scaffold', { ...args, screen: 'home', kind: 'visual' })).ok, false)
+  assert.equal((await runAs(reply(' B '))('design_direction', args)).status, 'approved')
+  assert.equal(readProject(args.root, args.slug).visualDirection.id, 'B')
+  appendFileSync(join(dir, 'visual/b-mobile.png'), Buffer.from([1]))
+  assert.equal((await run('design_advance', args)).blocked, 'direction')
+})
+
+test('free-text gate feedback is saved and cannot accidentally approve', async t => {
+  const { args, dir } = await fixture(t)
+  for (const path of ['00-brief.md', '01-audience.md', '02-flows.md']) {
+    writeFileSync(join(dir, path), 'ready')
+    await run('design_advance', args)
+  }
+  references(dir)
+  const custom = 'Не утверждать, пока не добавлена программа'
+  const result = await runAs({ userQuestions: { ask: async ({questions: [q]}) => ({
+    answers: [{ id: q.id, selected: [], custom }],
+  }) } })('design_gate', { ...args, gate: 'g0-direction' })
+  assert.equal(result.status, 'changes')
+  assert.equal(result.feedback, custom)
+  assert.equal(readProject(args.root, args.slug).gates['g0-direction'].note, custom)
+  assert.equal((await run('design_advance', args)).blocked, 'gate')
+})
+
+test('missing viewport or nonexistent block anchor prevents the visual question', async t => {
+  const { args, dir } = await fixture(t)
+  await prepareVisual(run, args.root, args.slug)
+  variants(dir)
+  rmSync(join(dir, 'visual/a-mobile.png'))
+  assert.match((await run('design_compare', args)).next, /a-mobile\.png/)
+  variants(dir)
+  const file = join(dir, 'visual/directions.json')
+  const choices = JSON.parse(readFileSync(file, 'utf8'))
+  choices[0].uses[0].target = 'made-up'
+  writeFileSync(file, JSON.stringify(choices))
+  assert.match((await run('design_direction', args)).next, /target/)
+})

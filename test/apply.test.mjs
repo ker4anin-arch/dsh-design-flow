@@ -46,13 +46,13 @@ function fakeRes() {
   return { res, out, done }
 }
 
-test('apply registers the skill provider, thirteen tools and the web route', async () => {
+test('apply registers the skill provider, fourteen tools and the web route', async () => {
   const { ctx, registered } = fakeCtx()
   apply(ctx)
   assert.equal(registered.providers.length, 1)
-  assert.equal(registered.tools.length, 13)
+  assert.equal(registered.tools.length, 14)
   assert.deepEqual(registered.tools.map((t) => t.name).sort(), [
-    'design_advance', 'design_direction', 'design_doctor', 'design_elements', 'design_gate', 'design_handoff', 'design_list', 'design_palette', 'design_resolve', 'design_scaffold', 'design_sources', 'design_start', 'design_status',
+    'design_advance', 'design_compare', 'design_direction', 'design_doctor', 'design_elements', 'design_gate', 'design_handoff', 'design_list', 'design_palette', 'design_resolve', 'design_scaffold', 'design_sources', 'design_start', 'design_status',
   ])
   assert.equal(registered.routes.length, 1)
   assert.equal(registered.routes[0].path, '/design-flow')
@@ -93,4 +93,27 @@ test('catalog route returns a project and file route serves only project files',
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
+})
+
+test('comparison viewer keeps its screenshots, reference images and section anchors on the file route', async t => {
+  const { references, variants } = await import('../support/fixtures.mjs')
+  const { visualDirections } = await import('../lib/review.js')
+  const { writeComparison } = await import('../lib/comparison.js')
+  const root = mkdtempSync(join(tmpdir(), 'design-flow-compare-route-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const { ctx, registered } = fakeCtx()
+  apply(ctx)
+  const { slug, path } = await registered.tools.find((x) => x.name === 'design_start').execute({ root, title: 'Board' }, {})
+  references(path)
+  variants(path)
+  writeComparison(path, visualDirections(path))
+  const query = new URLSearchParams({ root, slug, file: 'visual/compare.html' })
+  const file = fakeRes()
+  await registered.routes[0].handler({ url: '/design-flow/files?' + query, method: 'GET' }, file.res)
+  await file.done
+  assert.equal(file.out.status, 200)
+  assert.match(file.out.body, /file=visual%2Fa-desktop\.png/)
+  assert.match(file.out.body, /file=references%2Fevidence%2Fagenda\.png/)
+  assert.match(file.out.body, /file=visual%2Fa\.html#agenda/)
+  assert.match(file.out.headers['content-security-policy'], /default-src 'none'/)
 })

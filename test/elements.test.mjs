@@ -114,3 +114,29 @@ test('design_sources with a query automatically stages elements alongside the re
   assert.equal(live.elements.imported[0].name, 'magic-card')
   assert.equal(live.elements.imported[0].kind, 'component-source')
 })
+
+test('exact Superdesign library reference imports the named spec; unrelated source is not silently discarded', async t => {
+  const root = dir(t)
+  const slug = 'calendar-ui-warm-editorial-week-planner'
+  const url = superdesign + '/library/' + slug
+  const unsupported = 'https://other.example/components/x'
+  const notMapped = superdesign + '/library?selected=does-not-exist'
+  const base = 'https://raw.githubusercontent.com/superdesigndev/superdesign-prompts/main/prompts/' + slug
+  const png = Buffer.alloc(33)
+  Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex').copy(png)
+  png.writeUInt32BE(1366, 16); png.writeUInt32BE(768, 20)
+  const { calls, fetchImpl } = mock(t, {
+    [base + '/README.md']: `---\nslug: "${slug}"\ntitle: "Week Planner"\n---\nSeparate time and title.`,
+    [base + '/preview.png']: png,
+  })
+  const original = globalThis.fetch
+  globalThis.fetch = fetchImpl
+  t.after(() => { globalThis.fetch = original })
+  const tools = Object.fromEntries(makeTools({}).map(x => [x.name, x]))
+  const project = await tools.design_start.execute({ root, title: 'Calendar', referenceUrls: [url, unsupported, notMapped].join('\n') }, {})
+  const result = await tools.design_elements.execute({ root, slug: project.slug, query: 'something else' }, {})
+  assert.deepEqual(calls, [base + '/README.md', base + '/preview.png'])
+  assert.deepEqual(result.errors.map(x => x.url).sort(), [unsupported, notMapped].sort())
+  assert.equal(result.imported[0].url, url)
+  assert.match(result.imported[0].files[1], /design-spec\.md\.txt$/)
+})
